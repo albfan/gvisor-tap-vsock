@@ -1,0 +1,24 @@
+name: Windows runner smoke test
+
+on:
+  push:
+    branches:
+      - windows-self-hosted-runner
+
+permissions:
+  contents: read
+
+jobs:
+  windows-runner:
+    runs-on: [self-hosted, Windows, X64, windows-10]
+    steps:
+      - name: Report runner and host
+        shell: powershell
+        run: |
+          Write-Output "Runner: $env:RUNNER_NAME"
+          Write-Output "OS: $env:RUNNER_OS"
+          Write-Output "Architecture: $env:RUNNER_ARCH"
+          hostname
+          Get-CimInstance Win32_OperatingSystem |
+            Select-Object Caption, Version, BuildNumber |
+            Format-List
