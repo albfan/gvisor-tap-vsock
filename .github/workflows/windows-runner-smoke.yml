@@ -22,3 +22,18 @@ jobs:
           Get-CimInstance Win32_OperatingSystem |
             Select-Object Caption, Version, BuildNumber |
             Format-List
+
+      - name: Report virtualization capabilities
+        shell: powershell
+        run: |
+          $computer = Get-CimInstance Win32_ComputerSystem
+          $processor = Get-CimInstance Win32_Processor | Select-Object -First 1
+          [PSCustomObject]@{
+            HypervisorPresent = $computer.HypervisorPresent
+            VMMonitorModeExtensions = $processor.VMMonitorModeExtensions
+            VirtualizationFirmwareEnabled = $processor.VirtualizationFirmwareEnabled
+            SecondLevelAddressTranslationExtensions = $processor.SecondLevelAddressTranslationExtensions
+          } | Format-List
+          if ($computer.HypervisorPresent) {
+            Write-Warning "A hypervisor is loaded; Windows may hide processor requirement flags. These values do not prove nested VM support."
+          }
