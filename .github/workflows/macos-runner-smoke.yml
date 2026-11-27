@@ -1,0 +1,26 @@
+name: macOS runner smoke test
+
+on:
+  push:
+    branches:
+      - macos-self-hosted-runner
+
+permissions:
+  contents: read
+
+jobs:
+  macos-runner:
+    runs-on: [self-hosted, macOS, baremetal, nested-virt]
+    steps:
+      - name: Report runner and host
+        run: |
+          echo "Runner: ${RUNNER_NAME}"
+          echo "OS: ${RUNNER_OS}"
+          echo "Architecture: ${RUNNER_ARCH}"
+          sw_vers
+          uname -m
+          if sysctl -n kern.hv_support >/dev/null 2>&1; then
+            echo "Hardware virtualization support: $(sysctl -n kern.hv_support)"
+          else
+            echo "Hardware virtualization support could not be detected"
+          fi
